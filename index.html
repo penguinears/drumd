@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Drum Keyboard</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f0f0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; margin: 0; padding: 20px; }
+  h1 { color: #333; margin-bottom: 20px; }
+  .keyboard { display: grid; grid-template-columns: repeat(7, 80px); gap: 15px; margin-bottom: 20px; }
+  .key { background: #fff; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); padding: 20px; text-align: center; cursor: pointer; user-select: none; transition: 0.1s; font-weight: bold; color: #333; font-size: 1.1em; }
+  .key.active { background: #333; color: #fff; transform: translateY(2px); }
+  button { margin-top: 10px; padding: 12px 24px; border: none; border-radius: 12px; background: #fff; color: #333; font-weight: bold; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: 0.2s; }
+  button:hover { background: #e0e0e0; }
+</style>
+</head>
+<body>
+<h1>Web Drum Keyboard</h1>
+<div class="keyboard" id="keyboard">
+  <div class="key" data-key="A">A<br>Kick</div>
+  <div class="key" data-key="S">S<br>Snare</div>
+  <div class="key" data-key="D">D<br>Hi-Hat</div>
+  <div class="key" data-key="F">F<br>Tom 1</div>
+  <div class="key" data-key="G">G<br>Tom 2</div>
+  <div class="key" data-key="H">H<br>Crash</div>
+  <div class="key" data-key="J">J<br>Ride</div>
+</div>
+<button onclick="showHelp()">?</button>
+<script>
+const keySounds = {
+  A: 'https://freesound.org/data/previews/65/65939_634166-lq.mp3',
+  S: 'https://freesound.org/data/previews/65/65940_634166-lq.mp3',
+  D: 'https://freesound.org/data/previews/65/65941_634166-lq.mp3',
+  F: 'https://freesound.org/data/previews/65/65942_634166-lq.mp3',
+  G: 'https://freesound.org/data/previews/65/65943_634166-lq.mp3',
+  H: 'https://freesound.org/data/previews/65/65944_634166-lq.mp3',
+  J: 'https://freesound.org/data/previews/65/65945_634166-lq.mp3'
+};
+
+let recording = false;
+let startTime = 0;
+let recordedSequence = [];
+
+const keys = document.querySelectorAll('.key');
+keys.forEach(key => {
+  key.addEventListener('click', () => playKey(key.dataset.key));
+});
+
+document.addEventListener('keydown', e => {
+  const key = e.key.toUpperCase();
+  if (keySounds[key]) playKey(key);
+});
+
+function playKey(key) {
+  const audio = new Audio(keySounds[key]);
+  audio.currentTime = 0;
+  audio.play();
+
+  const keyDiv = document.querySelector(`.key[data-key='${key}']`);
+  keyDiv.classList.add('active');
+  setTimeout(() => keyDiv.classList.remove('active'), 100);
+
+  if (recording) {
+    recordedSequence.push({key, time: Date.now() - startTime});
+  }
+}
+
+function showHelp() {
+  alert('Click the keys or press the corresponding keyboard keys (A-J) to play drum sounds.\nClick "Record" to start recording and "Play" to replay your beat.');
+}
+
+// Recording & Playback buttons
+const recordBtn = document.createElement('button');
+recordBtn.innerText = 'Record';
+recordBtn.onclick = () => {
+  recording = true;
+  recordedSequence = [];
+  startTime = Date.now();
+  recordBtn.innerText = 'Recording...';
+  setTimeout(() => {recording = false; recordBtn.innerText = 'Record';}, 10000); // 10s recording
+};
+document.body.appendChild(recordBtn);
+
+const playBtn = document.createElement('button');
+playBtn.innerText = 'Play';
+playBtn.onclick = () => {
+  recordedSequence.forEach(note => {
+    setTimeout(() => playKey(note.key), note.time);
+  });
+};
+document.body.appendChild(playBtn);
+</script>
+</body>
+</html>
